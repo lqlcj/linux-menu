@@ -4009,13 +4009,15 @@ fail2ban_transaction_restore(){
 }
 
 # backend=systemd 需要 python3-systemd；Debian 12 起没有 auth.log，缺它 sshd jail 直接起不来
+# Debian 13 的 fail2ban 默认 banaction=nftables，缺 nft 时封禁会静默失败
 fail2ban_install_packages(){
   local -a missing=()
 
   command -v fail2ban-client >/dev/null 2>&1 || missing+=(fail2ban)
   dpkg -s python3-systemd >/dev/null 2>&1 || missing+=(python3-systemd)
+  command -v nft >/dev/null 2>&1 || missing+=(nftables)
   if [ "${#missing[@]}" -eq 0 ]; then
-    echo -e "  ${L}●${N} fail2ban 与 python3-systemd 已安装，跳过安装步骤"
+    echo -e "  ${L}●${N} fail2ban、python3-systemd 与 nftables 已安装，跳过安装步骤"
     return 0
   fi
 
